@@ -1,8 +1,9 @@
 from pathlib import Path
-import json, io
+import json, io, csv
 import numpy as np
 from PIL import Image
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 BASE = Path(__file__).resolve().parent
@@ -64,3 +65,109 @@ async def predict(file: UploadFile = File(...)):
         return {'predicted_class':top['label'],'confidence':top['confidence'],'predictions':predictions,'guide':guide_for(top['label'])}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f'Gambar tidak dapat diproses: {exc}')
+
+# === EVALUASI & PERFORMA MODEL (DATA AKTUAL COLAB) ===
+EVAL_DIR = BASE / 'evaluation'
+ALLOWED_EVAL_IMAGES = {
+    'confusion_matrix.png',
+    'misclassified_examples.png',
+    'learning_curves.png',
+    'per_class_metrics.png',
+}
+
+def _find_eval_file(filename: str):
+    for folder in (EVAL_DIR, BASE):
+        candidate = folder / filename
+        if candidate.exists() and candidate.is_file():
+            return candidate
+    return None
+
+def _read_csv_rows(path: Path):
+    with path.open('r', encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+@app.get('/model-performance')
+def model_performance():
+    meta_path = _find_eval_file('model_metadata.json')
+    hist_path = _find_eval_file('training_history.csv')
+    rep_path = _find_eval_file('classification_report.csv')
+    ctx_path = _find_eval_file('context_evaluation.csv')
+
+    missing = []
+    if not meta_path: missing.append('model_metadata.json')
+    if not hist_path: missing.append('training_history.csv')
+    if not rep_path: missing.append('classification_report.csv')
+    if not ctx_path: missing.append('context_evaluation.csv')
+
+    metadata = json.loads(meta_path.read_text(encoding='utf-8')) if meta_path else None
+
+    history = []
+    if hist_path:
+        for row in _read_csv_rows(hist_path):
+            try:
+                history.append({
+                    'epoch': int(float(row.get('epoch', 0))),
+                    'accuracy': round(float(row.get('accuracy', 0)) * 100, 2),
+                    'val_accuracy': round(float(row.get('val_accuracy', 0)) * 100, 2),
+                    'loss': round(float(row.get('loss', 0)), 4),
+                    'val_loss': round(float(row.get('val_loss', 0)), 4),
+                    'learning_rate': float(row.get('learning_rate', 0)) if row.get('learning_rate') else None,
+                })
+            except Exception:
+                continue
+
+    per_class = []
+    if rep_path:
+        skip_keys = {'accuracy', 'macro avg', 'weighted avg', ''}
+        with rep_path.open('r', encoding='utf-8-sig', newline='') as f:
+            reader = csv.reader(f)
+            next(reader, [])
+            for r in reader:
+                if not r or r[0].strip().lower() in skip_keys:
+                    continue
+                try:
+                    per_class.append({
+                        'label': r[0].strip(),
+                        'precision': round(float(r[1]) * 100, 2),
+                        'recall': round(float(r[2]) * 100, 2),
+                        'f1': round(float(r[3]) * 100, 2),
+                        'support': int(float(r[4])),
+                    })
+                except Exception:
+                    continue
+
+    context_eval = []
+    if ctx_path:
+        for row in _read_csv_rows(ctx_path):
+            try:
+                ctx_name = row.get('context', '').strip()
+                acc_val = float(row.get('accuracy', 0))
+                context_eval.append({
+                    'context': ctx_name,
+                    'label': 'Studio (default)' if ctx_name == 'default' else 'Lapangan (real_world)' if ctx_name == 'real_world' else ctx_name,
+                    'accuracy': round(acc_val * 100, 2),
+                })
+            except Exception:
+                continue
+
+    images = {name: (_find_eval_file(name) is not None) for name in sorted(ALLOWED_EVAL_IMAGES)}
+    has_any = any([metadata, history, per_class, context_eval, any(images.values())])
+
+    return {
+        'available': has_any,
+        'missing_files': missing,
+        'metadata': metadata,
+        'history': history,
+        'per_class': per_class,
+        'context_evaluation': context_eval,
+        'images': images,
+    }
+
+@app.get('/model-performance/image/{filename}')
+def model_performance_image(filename: str):
+    if filename not in ALLOWED_EVAL_IMAGES:
+        raise HTTPException(status_code=404, detail='File gambar tidak diizinkan.')
+    path = _find_eval_file(filename)
+    if not path:
+        raise HTTPException(status_code=404, detail=f'{filename} belum tersedia di folder backend/evaluation/.')
+    return FileResponse(path, media_type='image/png')
