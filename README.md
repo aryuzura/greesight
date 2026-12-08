@@ -1,9 +1,9 @@
 # GreeSight — Deep Learning + Mobile-first Web App
 
-Project berisi notebook CRISP-DM, backend FastAPI untuk inferensi model klasifikasi MobileNetV2, dan frontend React/Vite. UI menggunakan CSS custom, Bootstrap 5 CSS, serta Tailwind CSS (CDN) dengan palet warna GreeSight. Tampilan responsif untuk desktop dan HP.
+Project berisi notebook, backend FastAPI untuk inferensi model klasifikasi MobileNetV2, dan frontend React/Vite. UI menggunakan CSS custom, Bootstrap 5 CSS, serta Tailwind CSS (CDN) dengan palet warna GreeSight. Tampilan responsif untuk desktop dan HP.
 
 ## 1. Training model (Google Colab)
-1. Upload dan buka `GreeSight_CRISP_DM_DeepLearning.ipynb` di Google Colab.
+1. Upload dan buka `GreeSight_DeepLearning.ipynb` di Google Colab.
 2. Pilih Runtime → Change runtime type → T4 GPU (opsional, direkomendasikan).
 3. Jalankan seluruh cell. Dataset diunduh dengan `kagglehub`; siapkan autentikasi Kaggle jika diminta.
 4. Hasil ada di `/content/greesight_outputs/`, termasuk `greesight_model.keras`, `labels.json`, grafik evaluasi, classification report, manifest, dan `greesight_processed_data.zip`.
@@ -49,7 +49,7 @@ Jika backend bukan di `http://127.0.0.1:8000`, salin `.env.example` menjadi `.en
 
 ## 5. Struktur
 ```
-GreeSight_CRISP_DM_DeepLearning.ipynb
+GreeSight_DeepLearning.ipynb
 backend/
   main.py
   requirements.txt
