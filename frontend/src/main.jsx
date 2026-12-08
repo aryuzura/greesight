@@ -1,12 +1,13 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import{createRoot}from'react-dom/client';
-import{Camera,Upload,Leaf,Recycle,House,ScanLine,BookOpen,MapPin,Trophy,ChartNoAxesCombined,History,Menu,X,Bell,UserRound,ArrowUpRight,ArrowLeft,ChevronRight,CheckCircle2,Clock3,Flame,Target,Image as ImageIcon, Sprout, Sparkles, CircleHelp, ShieldCheck, Gift, ExternalLink, CalendarDays, Lock}from'lucide-react';
+import{Camera,Upload,Leaf,Recycle,House,ScanLine,BookOpen,MapPin,Trophy,ChartNoAxesCombined,History,Menu,X,Bell,UserRound,ArrowUpRight,ArrowLeft,ChevronRight,CheckCircle2,Clock3,Flame,Target,Image as ImageIcon, Sprout, Sparkles, CircleHelp, ShieldCheck, Gift, ExternalLink, CalendarDays, Lock, BarChart3}from'lucide-react';
 import{AreaChart,Area,XAxis,YAxis,Tooltip,ResponsiveContainer,BarChart,Bar,CartesianGrid,Cell}from'recharts';
 import{BASE_POINTS,missions as missionList,defaultDoneMissions,challenges,rankPrizes,pointRewards,leaderboard,locations,events,articles,notifications}from'./data.js';
+import{ModelPerformance,EvalImagePage}from'./ModelPerformance.jsx';
 import'./style.css';
 import'./pages.css';
 const API=import.meta.env.VITE_API_URL||'http://127.0.0.1:8000';
-const nav=[['Beranda',House,'/'],['AI Waste Scanner',ScanLine,'/scanner'],['Eco Mission',Target,'/missions'],['Waste Challenge',Flame,'/challenges'],['EcoPoints',Trophy,'/ecopoints'],['Green Point Map',MapPin,'/map'],['My Green Impact',ChartNoAxesCombined,'/impact'],['Eco Library',BookOpen,'/library'],['Scan History',History,'/history'],['Community Activity',Sprout,'/community'],['Notifikasi',Bell,'/notifications'],['Profil',UserRound,'/profile']];
+const nav=[['Beranda',House,'/'],['AI Waste Scanner',ScanLine,'/scanner'],['Performa Model',BarChart3,'/performa'],['Eco Mission',Target,'/missions'],['Waste Challenge',Flame,'/challenges'],['EcoPoints',Trophy,'/ecopoints'],['Green Point Map',MapPin,'/map'],['My Green Impact',ChartNoAxesCombined,'/impact'],['Eco Library',BookOpen,'/library'],['Scan History',History,'/history'],['Community Activity',Sprout,'/community'],['Notifikasi',Bell,'/notifications'],['Profil',UserRound,'/profile']];
 // Halaman detail yang berada di bawah menu lain.
 const sectionOf={rewards:'/ecopoints',redemptions:'/ecopoints'};
 const CHART_COLORS=['#919131','#ba5972','#c1a669','#d67d94','#c8cf4b','#ffbd59','#e1acac','#e4d3b1'];
@@ -57,12 +58,13 @@ function App(){
 
  const section='/'+(seg0?(sectionOf[seg0]?sectionOf[seg0].slice(1):seg0):'');
  const current=nav.find(n=>n[2]===section)||nav[0];
- const Sidebar=()=> <aside className={`sidebar ${mobileNav?'show':''}`}><div className="brand"><div className="brand-icon"><Recycle size={23}/></div><div><b>GreeSight</b><small>LIVE A LITTLE GREENER</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X/></button></div><div className="nav-label">MENU UTAMA</div>{nav.map(([n,I,to])=><Link key={n} to={to} className={'nav-link '+(section===to?'active':'')}><I size={18}/><span>{n}</span>{n==='AI Waste Scanner'&&<span className="new-tag">AI</span>}</Link>)}<div className="sidebar-bottom"><div className="eco-card"><div className="eco-orb"><Leaf/></div><b>Keep it green!</b><p>Setiap langkah kecil membawa perubahan besar.</p><Link to="/missions" className="eco-card-link">🌱 Make an impact today</Link></div><Link to="/profile" className="user-mini"><div className="avatar">R</div><div><b>Rania</b><small>{levelName} · Level {levelNum}</small></div><ChevronRight size={17}/></Link></div></aside>;
+ const Sidebar=()=> <aside className={`sidebar ${mobileNav?'show':''}`}><div className="brand"><div className="brand-icon"><Recycle size={23}/></div><div><b>GreeSight</b><small>LIVE A LITTLE GREENER</small></div><button className="close-nav" onClick={()=>setMobileNav(false)}><X/></button></div><div className="nav-label">MENU UTAMA</div>{nav.map(([n,I,to])=><Link key={n} to={to} className={'nav-link '+(section===to?'active':'')}><I size={18}/><span>{n}</span>{n==='AI Waste Scanner'&&<span className="new-tag">AI</span>}{n==='Performa Model'&&<span className="eval-tag">EVAL</span>}</Link>)}<div className="sidebar-bottom"><div className="eco-card"><div className="eco-orb"><Leaf/></div><b>Keep it green!</b><p>Setiap langkah kecil membawa perubahan besar.</p><Link to="/missions" className="eco-card-link">🌱 Make an impact today</Link></div><Link to="/profile" className="user-mini"><div className="avatar">R</div><div><b>Rania</b><small>{levelName} · Level {levelNum}</small></div><ChevronRight size={17}/></Link></div></aside>;
 
  let content;
  switch(seg0){
   case undefined: content=<Home {...{history,doneMissions,toggleMission,user}}/>;break;
   case 'scanner': content=<Scanner {...{preview,file,busy,result,error,choose,scan,cameraRef,uploadRef,setFile,setPreview,setResult}}/>;break;
+  case 'performa': content=seg1==='gambar'?<EvalImagePage api={API} name={seg2}/>:<ModelPerformance api={API}/>;break;
   case 'missions': content=seg1?<MissionDetail id={seg1} {...{doneMissions,toggleMission}}/>:<Missions {...{doneMissions,toggleMission,user}}/>;break;
   case 'challenges': content=seg1?<ChallengeDetail id={seg1} justJoined={seg2==='joined'} {...{joined,setJoined}}/>:<Challenges {...{joined,setJoined}}/>;break;
   case 'ecopoints': content=<EcoPoints {...{board,user,redemptions}}/>;break;
