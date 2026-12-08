@@ -1,0 +1,96 @@
+/* Halaman detail, hadiah, grafik riwayat, dan profil. */
+.app-shell a{text-decoration:none}
+.app-shell a.nav-link,.app-shell a.user-mini,.app-shell a.mission-line,.app-shell a.history-row,.app-shell a.notification-row,.app-shell a.location-card,.app-shell a.article-card,.app-shell a.leader-row,.app-shell a.profile-item,.app-shell a.stat-link,.profile-stats a,.profile-item a{color:inherit}
+a.btn-primary,a.btn-dark{color:#fff}
+a.btn-outline{color:#55584d}
+a.btn-outline:hover{color:var(--olive)}
+a.btn-complete{color:var(--olive);display:inline-flex;align-items:center;justify-content:center}
+a.text-link,.text-link{color:var(--olive)}
+a.top-avatar{color:#985866}
+a.icon-btn{display:inline-flex}
+.crumb-link{color:inherit}
+.eco-card-link{display:block;font-size:9px;color:var(--olive);font-weight:700}
+.article-card,.location-card,.history-row,.notification-row,.mission-line{transition:border-color .15s,transform .15s}
+a.article-card:hover,a.location-card:hover{border-color:var(--olive);transform:translateY(-2px)}
+a.history-row:hover,a.notification-row:hover,a.mission-line:hover{background:#fafaf4}
+.location-card>svg:last-child{color:#bbb}
+.map-pin{cursor:pointer}
+.stat-link{display:block}
+.stat-link:hover .stat-card{border-color:var(--olive)}
+.full-btn{width:100%;justify-content:center;margin-top:9px}
+.banner-btn{margin-top:14px}
+.section-gap{margin-top:26px}
+.muted-note{font-size:9px;color:#a1a193;margin-top:10px}
+.cap{text-transform:capitalize}
+
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--olive);margin-bottom:16px}
+.detail-hero{display:flex;gap:20px;align-items:center;background:#eef0d9;border-radius:15px;padding:24px 28px;margin-bottom:16px}
+.detail-emoji{width:76px;height:76px;flex-shrink:0;border-radius:20px;background:#fff9;display:grid;place-items:center;font-size:40px}
+.detail-tag{font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--olive)}
+.detail-hero h1{font:800 clamp(22px,2.6vw,30px) 'Plus Jakarta Sans';letter-spacing:-1px;margin:6px 0 4px}
+.detail-hero p{font-size:11px;color:#77796e;margin:0}
+.detail-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
+.detail-body,.detail-side{padding:20px}
+.detail-body h3,.detail-side h3,.article-page h3,.redeem-form h3{font:700 15px 'Plus Jakarta Sans';margin:0 0 10px}
+.detail-side p{font-size:11px;color:#77796e;display:flex;align-items:center;gap:6px}
+.detail-side h2{font:800 20px 'Plus Jakarta Sans';margin:6px 0 12px}
+.step-list{padding-left:18px;font-size:11px;color:#66685d;line-height:1.9;margin:0}
+.step-list.plain{list-style:disc}
+.status-done{color:var(--olive)!important;font-weight:700}
+.status-open{color:#a07c3c!important}
+.success-banner{display:flex;align-items:center;gap:8px;background:#edf3e3;color:#5f6d2b;border-radius:10px;padding:12px 14px;font-size:11px;font-weight:600;margin-bottom:14px}
+.success-banner a{color:var(--rose);font-weight:800}
+
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.filter-tabs button{background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:10px;color:#77796e;font-weight:700}
+.filter-tabs button.active{background:var(--olive);border-color:var(--olive);color:#fff}
+.mission-card-content .text-link{margin-left:10px}
+
+.prize-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.prize-grid.catalog{grid-template-columns:repeat(4,1fr)}
+.prize-card{padding:16px;position:relative;display:flex;flex-direction:column}
+.prize-card.mine{border:2px solid var(--olive);background:#fafbf0}
+.prize-rank{position:absolute;top:12px;right:12px;font:800 12px 'Plus Jakarta Sans';color:var(--rose)}
+.prize-emoji{font-size:32px;margin-bottom:8px}
+.prize-card h3{font:700 12px 'Plus Jakarta Sans';margin:0 0 5px}
+.prize-card p{font-size:9px;color:#929287;margin:0 0 auto;padding-bottom:6px;line-height:1.5}
+.prize-card .full-btn{font-size:10px;padding:9px 10px}
+.leader-row strong{display:inline-flex;align-items:center;gap:4px}
+
+.redeem-form{display:grid;gap:12px;max-width:480px}
+.redeem-form label{display:grid;gap:5px;font-size:10px;font-weight:700;color:#66685d}
+.redeem-form input,.redeem-form textarea{border:1px solid #e3e1d6;border-radius:8px;padding:9px 11px;font:inherit;font-size:12px;font-weight:400;color:var(--ink)}
+.redeem-form input:focus,.redeem-form textarea:focus{outline:2px solid #c8cf4b;border-color:var(--olive)}
+.redeem-form .btn-primary{justify-self:start}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:11px;margin:0}
+.kv dt{color:#999;font-weight:600}
+.kv dd{margin:0}
+
+.article-page{padding:0 26px 26px;overflow:hidden}
+.article-banner{height:150px;margin:0 -26px 20px;font-size:58px}
+.article-page h1{font:800 clamp(22px,2.6vw,30px) 'Plus Jakarta Sans';letter-spacing:-1px;margin:8px 0}
+.article-meta{font-size:11px;color:#85877c;margin-bottom:18px}
+.article-page .step-list{margin-bottom:20px;max-width:720px}
+a.article-card{display:block}
+.article-card>.text-link{margin-top:4px}
+
+.history-chart{padding:20px;margin-bottom:14px}
+.history-chart .panel-title{margin-bottom:12px}
+.history-chart b.cap{color:var(--olive)}
+.scan-detail-img{width:100%;max-height:420px;object-fit:contain;border-radius:10px;background:#f4f2ec}
+
+.profile-stats a{display:block}
+.profile-stats a:hover b{color:var(--olive)}
+.profile-sections{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.profile-block{padding:18px}
+.profile-block .panel-title{align-items:flex-start;margin-bottom:8px}
+.profile-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f2f0eb}
+.profile-item>a,.profile-item>div{flex:1;min-width:0}
+.profile-item b,.profile-item small{display:block}
+.profile-item b{font-size:11px}
+.profile-item small{font-size:9px;color:#999;margin-top:3px}
+.profile-item-emoji{width:34px;height:34px;border-radius:10px;background:#f2f2e4;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.profile-block .leader-row{padding:11px 0}
+
+@media(max-width:1100px){.prize-grid{grid-template-columns:repeat(3,1fr)}.prize-grid.catalog{grid-template-columns:repeat(2,1fr)}.profile-sections{grid-template-columns:1fr}}
+@media(max-width:760px){.detail-grid{grid-template-columns:1fr}.detail-hero{padding:18px;gap:14px}.detail-emoji{width:58px;height:58px;font-size:30px}.prize-grid,.prize-grid.catalog{grid-template-columns:repeat(2,1fr)}.section-head{flex-wrap:wrap;gap:10px}.article-page{padding:0 16px 20px}.article-banner{margin:0 -16px 16px}.profile-stats{gap:22px}}
