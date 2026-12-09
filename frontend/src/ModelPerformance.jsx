@@ -3,6 +3,7 @@
 import React,{useEffect,useState} from 'react';
 import{CheckCircle2,Target,Search,Maximize2,RefreshCw,AlertCircle,BarChart3,Layers,Database,ArrowLeft}from'lucide-react';
 import{LineChart,Line,ReferenceLine,Legend,XAxis,YAxis,Tooltip,ResponsiveContainer,BarChart,Bar,CartesianGrid}from'recharts';
+import{fetchModelPerformance,getEvalImageUrl}from'./aiClient.js';
 import'./performa.css';
 
 function Link({to,className,children}){return <a href={'#'+to} className={className}>{children}</a>}
@@ -11,18 +12,19 @@ function Stat({icon:Icon,label,value,unit,tone}){return <div className="panel st
 const EVAL_IMAGES={'confusion_matrix.png':'Confusion Matrix 30×30','misclassified_examples.png':'Contoh Kesalahan Prediksi','learning_curves.png':'Learning Curves','per_class_metrics.png':'Metrik per Kelas'};
 
 // Halaman gambar evaluasi ukuran penuh (pengganti popup zoom).
-export function EvalImagePage({api,name}){
+export function EvalImagePage({name}){
  const title=EVAL_IMAGES[name];
  if(!title)return <div className="panel perf-empty"><AlertCircle size={30} color="#ba5972"/><b>Gambar tidak ditemukan</b><Link to="/performa" className="btn-primary">Kembali ke Performa Model</Link></div>;
- return <><Link to="/performa" className="back-link"><ArrowLeft size={15}/> Performa Model</Link><div className="page-heading"><div className="eyebrow"><BarChart3 size={14}/> MODEL EVALUATION</div><h1>{title}</h1><p>Gambar hasil evaluasi dari <code>backend/evaluation/{name}</code>.</p></div><section className="panel perf-panel"><a href={`${api}/model-performance/image/${name}`} target="_blank" rel="noopener noreferrer"><img className="eval-img eval-img-full" src={`${api}/model-performance/image/${name}`} alt={title}/></a></section></>;
+ const imgUrl=getEvalImageUrl(name);
+ return <><Link to="/performa" className="back-link"><ArrowLeft size={15}/> Performa Model</Link><div className="page-heading"><div className="eyebrow"><BarChart3 size={14}/> MODEL EVALUATION</div><h1>{title}</h1><p>Gambar hasil evaluasi dari <code>backend/evaluation/{name}</code>.</p></div><section className="panel perf-panel"><a href={imgUrl} target="_blank" rel="noopener noreferrer"><img className="eval-img eval-img-full" src={imgUrl} alt={title}/></a></section></>;
 }
 
-export function ModelPerformance({api}){
+export function ModelPerformance(){
  const [data,setData]=useState(null),[loading,setLoading]=useState(true),[err,setErr]=useState('');
  const [curveMode,setCurveMode]=useState('accuracy'),[tab,setTab]=useState('classes'),[query,setQuery]=useState(''),[sortBy,setSortBy]=useState('f1_desc');
  function load(){
   setLoading(true);setErr('');
-  fetch(api+'/model-performance').then(r=>{if(!r.ok)throw new Error('Gagal memuat data evaluasi.');return r.json();}).then(d=>setData(d)).catch(e=>setErr(e.message.includes('fetch')?'Backend FastAPI belum aktif. Jalankan server pada port 8000.':e.message)).finally(()=>setLoading(false));
+  fetchModelPerformance().then(d=>setData(d)).catch(e=>setErr(e.message||'Gagal memuat data evaluasi.')).finally(()=>setLoading(false));
  }
  useEffect(()=>{load();},[]);
  const m=data?.metadata?.test_metrics;
@@ -107,8 +109,8 @@ export function ModelPerformance({api}){
      </div>
      <div className="perf-table-wrap"><table className="perf-table"><thead><tr><th>Kelas Sampah</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr></thead><tbody>{sortedClasses.map(c=><tr key={c.label}><td className="cls-name">{c.label.replaceAll('_',' ')}</td><td>{c.precision.toFixed(1)}%</td><td>{c.recall.toFixed(1)}%</td><td><div className="f1-cell"><span>{c.f1.toFixed(1)}%</span><div className="mini-bar"><i style={{width:`${c.f1}%`,background:c.f1>=80?'#919131':c.f1>=65?'#c1a669':'#ba5972'}}/></div></div></td><td>{c.support}</td></tr>)}</tbody></table></div>
     </>}
-    {tab==='cm'&&<div className="img-tab">{data.images?.['confusion_matrix.png']?<><div className="img-bar"><p>Matriks kekeliruan 30×30 hasil evaluasi aktual pada 2.250 citra uji.</p><Link to="/performa/gambar/confusion_matrix.png" className="btn-outline"><Maximize2 size={15}/> Perbesar</Link></div><Link to="/performa/gambar/confusion_matrix.png"><img className="eval-img" src={`${api}/model-performance/image/confusion_matrix.png`} alt="Confusion Matrix 30x30"/></Link></>:<p className="perf-muted">Salin <code>confusion_matrix.png</code> ke folder <code>backend/evaluation/</code> untuk menampilkan matriks di sini.</p>}</div>}
-    {tab==='errors'&&<div className="img-tab">{data.images?.['misclassified_examples.png']?<><div className="img-bar"><p>12 contoh kesalahan prediksi dengan tingkat kepercayaan (confidence) tertinggi pada data uji.</p><Link to="/performa/gambar/misclassified_examples.png" className="btn-outline"><Maximize2 size={15}/> Perbesar</Link></div><Link to="/performa/gambar/misclassified_examples.png"><img className="eval-img" src={`${api}/model-performance/image/misclassified_examples.png`} alt="Contoh Kesalahan Prediksi"/></Link></>:<p className="perf-muted">Salin <code>misclassified_examples.png</code> ke folder <code>backend/evaluation/</code> untuk menampilkan analisis kesalahan di sini.</p>}</div>}
+    {tab==='cm'&&<div className="img-tab">{data.images?.['confusion_matrix.png']?<><div className="img-bar"><p>Matriks kekeliruan 30×30 hasil evaluasi aktual pada 2.250 citra uji.</p><Link to="/performa/gambar/confusion_matrix.png" className="btn-outline"><Maximize2 size={15}/> Perbesar</Link></div><Link to="/performa/gambar/confusion_matrix.png"><img className="eval-img" src={getEvalImageUrl('confusion_matrix.png')} alt="Confusion Matrix 30x30"/></Link></>:<p className="perf-muted">Salin <code>confusion_matrix.png</code> ke folder <code>backend/evaluation/</code> untuk menampilkan matriks di sini.</p>}</div>}
+    {tab==='errors'&&<div className="img-tab">{data.images?.['misclassified_examples.png']?<><div className="img-bar"><p>12 contoh kesalahan prediksi dengan tingkat kepercayaan (confidence) tertinggi pada data uji.</p><Link to="/performa/gambar/misclassified_examples.png" className="btn-outline"><Maximize2 size={15}/> Perbesar</Link></div><Link to="/performa/gambar/misclassified_examples.png"><img className="eval-img" src={getEvalImageUrl('misclassified_examples.png')} alt="Contoh Kesalahan Prediksi"/></Link></>:<p className="perf-muted">Salin <code>misclassified_examples.png</code> ke folder <code>backend/evaluation/</code> untuk menampilkan analisis kesalahan di sini.</p>}</div>}
    </section>
   </>}
  </>;

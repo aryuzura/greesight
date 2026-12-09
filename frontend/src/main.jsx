@@ -4,9 +4,9 @@ import{Camera,Upload,Leaf,Recycle,House,ScanLine,BookOpen,MapPin,Trophy,ChartNoA
 import{AreaChart,Area,XAxis,YAxis,Tooltip,ResponsiveContainer,BarChart,Bar,CartesianGrid,Cell}from'recharts';
 import{BASE_POINTS,missions as missionList,defaultDoneMissions,challenges,rankPrizes,pointRewards,leaderboard,locations,events,articles,notifications}from'./data.js';
 import{ModelPerformance,EvalImagePage}from'./ModelPerformance.jsx';
+import{checkApiHealth,predictImage}from'./aiClient.js';
 import'./style.css';
 import'./pages.css';
-const API=import.meta.env.VITE_API_URL||'http://127.0.0.1:8000';
 const nav=[['Beranda',House,'/'],['AI Waste Scanner',ScanLine,'/scanner'],['Performa Model',BarChart3,'/performa'],['Eco Mission',Target,'/missions'],['Waste Challenge',Flame,'/challenges'],['EcoPoints',Trophy,'/ecopoints'],['Green Point Map',MapPin,'/map'],['My Green Impact',ChartNoAxesCombined,'/impact'],['Eco Library',BookOpen,'/library'],['Scan History',History,'/history'],['Community Activity',Sprout,'/community'],['Notifikasi',Bell,'/notifications'],['Profil',UserRound,'/profile']];
 // Halaman detail yang berada di bawah menu lain.
 const sectionOf={rewards:'/ecopoints',redemptions:'/ecopoints'};
@@ -39,7 +39,7 @@ function App(){
  const [registered,setRegistered]=usePersisted('gs-events-registered',[]);
  const [redemptions,setRedemptions]=usePersisted('gs-redemptions',[]);
  const cameraRef=useRef(null),uploadRef=useRef(null);
- useEffect(()=>{fetch(API+'/health').then(r=>r.json()).then(d=>setApiStatus(d.model_loaded?'ready':'no-model')).catch(()=>setApiStatus('offline'));},[]);
+ useEffect(()=>{checkApiHealth().then(setApiStatus).catch(()=>setApiStatus('offline'));},[]);
  useEffect(()=>{setMobileNav(false)},[path]);
 
  // EcoPoints: poin musim ini (untuk peringkat) dan saldo (setelah penukaran katalog).
@@ -54,7 +54,7 @@ function App(){
 
  function choose(f){if(!f)return;if(!f.type.startsWith('image/')){setError('File harus berupa gambar.');return;}if(f.size>10*1024*1024){setError('Ukuran gambar maksimal 10 MB.');return;}setFile(f);setPreview(URL.createObjectURL(f));setResult(null);setError('');go('/scanner');}
  function fileToDataURL(f){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f);});}
- async function scan(){if(!file)return;setBusy(true);setError('');try{const fd=new FormData();fd.append('file',file);const r=await fetch(API+'/predict',{method:'POST',body:fd});const data=await r.json();if(!r.ok)throw new Error(data.detail||'Prediksi gagal.');setResult(data);const savedImage=await fileToDataURL(file);setHistory(old=>[{id:Date.now(),label:data.predicted_class,confidence:data.confidence,image:savedImage,date:new Date().toLocaleString('id-ID'),guide:data.guide},...old].slice(0,30));}catch(e){setError(e.message.includes('fetch')?'Backend AI belum aktif. Jalankan FastAPI pada port 8000.':e.message);}finally{setBusy(false);}}
+ async function scan(){if(!file)return;setBusy(true);setError('');try{const data=await predictImage(file);setResult(data);const savedImage=await fileToDataURL(file);setHistory(old=>[{id:Date.now(),label:data.predicted_class,confidence:data.confidence,image:savedImage,date:new Date().toLocaleString('id-ID'),guide:data.guide},...old].slice(0,30));}catch(e){setError(e.message||'Prediksi gagal.');}finally{setBusy(false);}}
 
  const section='/'+(seg0?(sectionOf[seg0]?sectionOf[seg0].slice(1):seg0):'');
  const current=nav.find(n=>n[2]===section)||nav[0];
@@ -64,7 +64,7 @@ function App(){
  switch(seg0){
   case undefined: content=<Home {...{history,doneMissions,toggleMission,user}}/>;break;
   case 'scanner': content=<Scanner {...{preview,file,busy,result,error,choose,scan,cameraRef,uploadRef,setFile,setPreview,setResult}}/>;break;
-  case 'performa': content=seg1==='gambar'?<EvalImagePage api={API} name={seg2}/>:<ModelPerformance api={API}/>;break;
+  case 'performa': content=seg1==='gambar'?<EvalImagePage name={seg2}/>:<ModelPerformance/>;break;
   case 'missions': content=seg1?<MissionDetail id={seg1} {...{doneMissions,toggleMission}}/>:<Missions {...{doneMissions,toggleMission,user}}/>;break;
   case 'challenges': content=seg1?<ChallengeDetail id={seg1} justJoined={seg2==='joined'} {...{joined,setJoined}}/>:<Challenges {...{joined,setJoined}}/>;break;
   case 'ecopoints': content=<EcoPoints {...{board,user,redemptions}}/>;break;
